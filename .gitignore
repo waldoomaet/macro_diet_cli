@@ -217,4 +217,5 @@ __marimo__/
 
 notes/
 *.csv
+*.db
 *.gz

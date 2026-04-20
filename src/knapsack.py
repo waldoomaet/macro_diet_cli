@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-
+from collections import Counter
 
 class KnapsackItem(ABC):
     @abstractmethod
@@ -14,7 +14,7 @@ class KnapsackItem(ABC):
 class KnapsackResult:
     def __init__(self, value: int, items: tuple[int]):
         self.value = value
-        self.items = items
+        self.items = Counter(items)
 
     def __eq__(self, other):
         if not isinstance(other, KnapsackResult):

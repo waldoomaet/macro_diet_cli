@@ -2,6 +2,7 @@ from functools import reduce
 from operator import add
 import copy
 
+
 class Food:
     def __init__(self, name, calories=0.0, fat=0.0, carbs=0.0, protein=0.0):
         self.name: str = name
@@ -33,7 +34,7 @@ class Food:
         if not a:
             return Food("zero")
         return reduce(add, a)
-    
+
     @staticmethod
     def reduce(food_list: list["Food"]):
         acc = {}
@@ -43,7 +44,6 @@ class Food:
             else:
                 acc[item.name] += item
         return list(acc.values())
-                
 
     def comp(self, other_obj: "Food"):
         for key in self.__dict__:

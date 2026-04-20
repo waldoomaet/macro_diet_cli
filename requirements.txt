@@ -1,2 +1,5 @@
 pyexcel-ods
 pytest
+SQLAlchemy
+duckdb
+fastapi[standard]
