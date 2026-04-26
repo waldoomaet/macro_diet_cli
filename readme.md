@@ -1,0 +1,5 @@
+# Launch
+
+```bash
+$ fastapi dev
+```

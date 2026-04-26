@@ -1,32 +1,33 @@
 import duckdb
+from src.food import Food
 
 
-def search_food(name: str, country: str = "Sweden") -> list:
+def get_food_by_name(name: str, country: str = "Sweden") -> list[Food]:
     with duckdb.connect("food.db") as conn:
-        q = f"select code, image_url, product_name, \"energy-kcal_100g\", proteins_100g, carbohydrates_100g, fat_100g, brands from open_food_facts where lower(product_name) like ? and lower(countries_en) like ?"
+        q = f"select code, product_name, image_url, \"energy-kcal_100g\", fat_100g, carbohydrates_100g, proteins_100g from open_food_facts where lower(product_name) like ? and lower(countries_en) like ? and \"energy-kcal_100g\" is not null and fat_100g is not null and carbohydrates_100g is not null and proteins_100g is not null"
         result = conn.execute(
             q, ('%'+name.lower()+'%', '%'+country.lower()+'%')).fetchall()
-        return [{
-            "id": i[0],
-            "photo": i[1],
-            "name": i[2],
-            "calories": i[3],
-            "protein": i[4],
-            "carbs": i[5],
-            "fat": i[6]
-        } for i in result]
+        return [Food(
+            code=i[0],
+            name=i[1],
+            photo_url=i[2] if i[2] else '',
+            calories=i[3],
+            fat=i[4],
+            carbs=i[5],
+            protein=i[6]
+        ) for i in result]
 
 
-def get_food_by_code(code: str) -> list:
+def get_food_by_code(codes: list[str]) -> list[Food]:
     with duckdb.connect("food.db") as conn:
-        q = f"select code, image_url, product_name, \"energy-kcal_100g\", proteins_100g, carbohydrates_100g, fat_100g from open_food_facts where code = ?"
-        result = conn.execute(q, (code, )).fetchone()
-        return {
-            "id": result[0],
-            "photo": result[1],
-            "name": result[2],
-            "calories": result[3],
-            "protein": result[4],
-            "carbs": result[5],
-            "fat": result[6]
-        }
+        q = f"select code, product_name, image_url, \"energy-kcal_100g\", fat_100g, carbohydrates_100g, proteins_100g from open_food_facts where {' or '.join(['code = ?' for _ in range(len(codes))])} and \"energy-kcal_100g\" is not null and fat_100g is not null and carbohydrates_100g is not null and proteins_100g is not null"
+        result = conn.execute(q, codes).fetchall()
+        return [Food(
+            code=i[0],
+            name=i[1],
+            photo_url=i[2] if i[2] else '',
+            calories=i[3],
+            fat=i[4],
+            carbs=i[5],
+            protein=i[6]
+        ) for i in result]

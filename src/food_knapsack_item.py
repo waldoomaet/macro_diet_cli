@@ -1,22 +1,26 @@
 import math
 from src.food import Food
 from src.knapsack import KnapsackItem
+from pydantic import BaseModel
 
-class FoodKnapsackItem(KnapsackItem):
-    def __init__(self, food: Food, arbitrary_value: int = 0, arbitrary_weight: int = 0, limit: int = 0):
-        self.food = food
-        self.__value = arbitrary_value
-        self.__weight = arbitrary_weight
-        self.limit = limit
-
-    def value(self):
-        value = self.__value * 0.5 + self.food.calories * 0.15 + \
-            self.food.protein * 0.15 + self.food.carbs * 0.1 + self.food.fat * 0.1
+class FoodKnapsackItem(KnapsackItem, BaseModel):
+    food: Food
+    value: int = 0
+    weight: int = 0
+    limit: int = -1
+    
+    def weighted_value(self):
+        value = self.value * 40 + self.food.calories * 15 + \
+            self.food.protein * 15 + self.food.carbs * 25 + self.food.fat * 5
         return math.floor(value)
 
-    def weight(self):
-        weight = self.__weight * 0 + self.food.calories * 0.5 + \
-            self.food.protein * 0.1 + self.food.carbs * 0.2 + self.food.fat * 0.2
+    def weighted_weight(self):
+        weight = self.weight * 0 + self.food.calories * 50 + \
+            self.food.protein * 10 + self.food.carbs * 5 + self.food.fat * 35
         return math.floor(weight)
-    def __repr__(self):
-            return f"{self.__value}, {self.__weight}, {self.food}"
+    
+    def weighted_limit(self):
+        return self.limit
+    
+    def __str__(self):
+        return f"{self.value()}, {self.weight()}, {self.food}"
